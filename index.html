@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RZA Map Animation Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">RZ</div>
+    <div class="brand-copy"><strong>RZA MAP STUDIO</strong><span>DOCUMENTARY MAP ANIMATION</span></div>
+    <div class="top-actions"><span class="status-dot"></span><span id="dataStatus">Loading map data…</span></div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <div class="section-kicker">01 / MAP AREA</div>
+        <h2>Choose your map</h2>
+        <label for="mapMode">Map dataset</label>
+        <select id="mapMode">
+          <option value="world">World countries</option>
+          <option value="india">India states & UTs</option>
+        </select>
+        <label for="featureSelect">Highlight country / state</label>
+        <select id="featureSelect"><option value="">Loading places…</option></select>
+        <button class="btn btn-secondary" id="fitMap">Fit map to screen</button>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-kicker">02 / ROUTE</div>
+        <h2>Travel line</h2>
+        <label for="fromPlace">From (longitude, latitude)</label>
+        <input id="fromPlace" value="77.2090, 28.6139" placeholder="77.2090, 28.6139">
+        <label for="toPlace">To (longitude, latitude)</label>
+        <input id="toPlace" value="72.8777, 19.0760" placeholder="72.8777, 19.0760">
+        <div class="two-buttons">
+          <button class="btn btn-secondary" id="drawRoute">Preview route</button>
+          <button class="btn btn-secondary" id="clearRoute">Clear</button>
+        </div>
+        <p class="hint">Enter coordinates as longitude, latitude. Example: Delhi 77.2090, 28.6139.</p>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-kicker">03 / LABELS</div>
+        <h2>On-screen text</h2>
+        <label for="mainTitle">Main title</label>
+        <input id="mainTitle" value="INDIA: THE BIG PICTURE">
+        <label for="subTitle">Subtitle / date</label>
+        <input id="subTitle" value="GEOGRAPHICAL OVERVIEW • 2026">
+        <label for="highlightColor">Highlight colour</label>
+        <input id="highlightColor" type="color" value="#e5a83b">
+      </section>
+
+      <section class="panel-section">
+        <div class="section-kicker">04 / EXPORT</div>
+        <h2>Video settings</h2>
+        <label for="aspect">Canvas format</label>
+        <select id="aspect">
+          <option value="16:9">16:9 — YouTube</option>
+          <option value="9:16">9:16 — Shorts</option>
+          <option value="1:1">1:1 — Square</option>
+        </select>
+        <label for="duration">Animation duration <span id="durationValue">6 sec</span></label>
+        <input id="duration" type="range" min="3" max="15" value="6">
+        <label for="quality">Recording quality</label>
+        <select id="quality">
+          <option value="8">High (8 Mbps)</option>
+          <option value="5">Standard (5 Mbps)</option>
+          <option value="12">Very high (12 Mbps)</option>
+        </select>
+        <button class="btn btn-primary" id="exportBtn">Export animation (WebM)</button>
+        <p class="hint">WebM export works in modern desktop browsers. MP4 conversion may be needed for some editors.</p>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <div><div class="section-kicker">LIVE PREVIEW</div><h1>Geography, in motion.</h1></div>
+        <div class="preview-actions">
+          <button class="icon-btn" id="zoomOut" title="Zoom out">−</button>
+          <button class="icon-btn" id="zoomIn" title="Zoom in">+</button>
+          <button class="btn btn-secondary" id="resetView">Reset view</button>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="mapCanvas" width="1600" height="900"></canvas>
+          <div class="map-vignette"></div>
+          <div class="map-title"><div id="canvasTitle">INDIA: THE BIG PICTURE</div><small id="canvasSubtitle">GEOGRAPHICAL OVERVIEW • 2026</small></div>
+          <div class="map-footer"><span>RZA DOCS • MAP VISUAL</span><span id="mapCaption">WORLD MAP / GEOGRAPHICAL VIEW</span></div>
+          <div class="loading-overlay" id="loadingOverlay">Loading geographical data…</div>
+        </div>
+      </div>
+      <div class="timeline-panel">
+        <div class="transport">
+          <button class="transport-btn" id="playBtn">▶ Play animation</button>
+          <button class="transport-btn" id="pauseBtn">Ⅱ Pause</button>
+          <button class="transport-btn" id="restartBtn">↺ Restart</button>
+        </div>
+        <div class="timeline-track"><div class="timeline-fill" id="timelineFill"></div></div>
+        <div class="timeline-meta"><span>00:00</span><span id="timeReadout">00:06</span></div>
+      </div>
+      <div class="bottom-note"><span>●</span> Map boundaries are supplied by public GeoJSON datasets. Verify disputed borders and sensitive geography before publishing.</div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="app.js"></script>
+</body>
+</html>
