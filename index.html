@@ -1,112 +1,118 @@
+  
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RZA Map Animation Studio</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RZA Map Animation Studio</title>
+<style>
+:root{--bg:#080d17;--panel:#101a2a;--panel2:#142238;--line:#263650;--gold:#e8b45b;--text:#eef3fb;--muted:#9aabc2;--cyan:#69d9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 10%,#172b45 0,#080d17 48%);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+header{height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);background:#09111eeF;position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border:1px solid #8d6d3b;border-radius:10px;display:grid;place-items:center;color:var(--gold);font-weight:900;letter-spacing:-1px}
+.brand strong{display:block;letter-spacing:2px;font-size:13px}.brand small{color:var(--muted);letter-spacing:1.4px;font-size:9px}.status{margin-left:auto;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;background:#5dd69a;border-radius:50%;margin-right:7px}
+main{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px}
+aside,.workspace{min-width:0}.panel{background:linear-gradient(160deg,#132137,#0d1726);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 12px 35px #0002}
+.kicker{font-size:10px;color:var(--gold);letter-spacing:1.7px;font-weight:800}h2{font-size:17px;margin:5px 0 13px}h1{font-size:clamp(20px,3vw,30px);margin:3px 0}
+label{display:block;color:#b7c5d8;font-size:12px;margin:12px 0 5px}
+input,select{width:100%;border:1px solid #31445f;background:#091321;color:#f3f6fc;border-radius:8px;padding:10px;font:inherit;min-height:40px}
+input[type=color]{height:40px;padding:4px}input[type=range]{padding:0;accent-color:var(--gold);min-height:22px}
+button{cursor:pointer;border:1px solid #354a67;border-radius:8px;background:#192941;color:#eef4ff;padding:10px 12px;font-weight:700}
+button:active{transform:translateY(1px)}button.primary{background:linear-gradient(120deg,#d99b3f,#f1c879);border:0;color:#17120a}
+button:hover{filter:brightness(1.13)}.full{width:100%;margin-top:12px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{font-size:11px;color:var(--muted);margin:8px 0 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}.head-actions{display:flex;gap:7px;flex-wrap:wrap}
+.stage-shell{padding:10px;border:1px solid var(--line);border-radius:15px;background:#0b1422;box-shadow:0 20px 55px #0005}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at center,#172a40,#07101d 75%)}
+canvas{width:100%;height:100%;display:block}
+.overlay{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#06101d99,transparent 28%,transparent 75%,#06101dcc)}
+.map-title{position:absolute;top:6%;left:5%;pointer-events:none;text-shadow:0 2px 12px #000}.map-title strong{display:block;font-size:clamp(15px,2.2vw,28px);letter-spacing:2px}.map-title small{color:#c4d3e6;letter-spacing:1.5px;font-size:clamp(8px,1vw,11px)}
+.footer{position:absolute;bottom:4%;left:5%;right:5%;display:flex;justify-content:space-between;color:#b9c8da;font-size:clamp(7px,.9vw,10px);letter-spacing:1px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:#081321cc;color:var(--gold);font-weight:700}
+.transport{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.transport button{flex:1;min-width:90px}
+.timeline{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#101b2b;margin-top:12px}
+.timeline input{margin:7px 0}.time-meta{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.note{color:var(--muted);font-size:11px;margin:12px 3px}.note b{color:var(--gold)}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}.workspace{grid-row:1}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.panel{margin:0;padding:12px}.head{align-items:flex-start}.status{font-size:10px}}
+@media(max-width:560px){header{padding:0 12px}.sidebar{grid-template-columns:1fr}.head{display:block}.head-actions{margin-top:10px}.stage{aspect-ratio:9/16}.map-title{top:4%}.footer{bottom:2%}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-mark">RZ</div>
-    <div class="brand-copy"><strong>RZA MAP STUDIO</strong><span>DOCUMENTARY MAP ANIMATION</span></div>
-    <div class="top-actions"><span class="status-dot"></span><span id="dataStatus">Loading map data…</span></div>
-  </header>
-
-  <main class="app-shell">
-    <aside class="sidebar">
-      <section class="panel-section">
-        <div class="section-kicker">01 / MAP AREA</div>
-        <h2>Choose your map</h2>
-        <label for="mapMode">Map dataset</label>
-        <select id="mapMode">
-          <option value="world">World countries</option>
-          <option value="india">India states & UTs</option>
-        </select>
-        <label for="featureSelect">Highlight country / state</label>
-        <select id="featureSelect"><option value="">Loading places…</option></select>
-        <button class="btn btn-secondary" id="fitMap">Fit map to screen</button>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-kicker">02 / ROUTE</div>
-        <h2>Travel line</h2>
-        <label for="fromPlace">From (longitude, latitude)</label>
-        <input id="fromPlace" value="77.2090, 28.6139" placeholder="77.2090, 28.6139">
-        <label for="toPlace">To (longitude, latitude)</label>
-        <input id="toPlace" value="72.8777, 19.0760" placeholder="72.8777, 19.0760">
-        <div class="two-buttons">
-          <button class="btn btn-secondary" id="drawRoute">Preview route</button>
-          <button class="btn btn-secondary" id="clearRoute">Clear</button>
-        </div>
-        <p class="hint">Enter coordinates as longitude, latitude. Example: Delhi 77.2090, 28.6139.</p>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-kicker">03 / LABELS</div>
-        <h2>On-screen text</h2>
-        <label for="mainTitle">Main title</label>
-        <input id="mainTitle" value="INDIA: THE BIG PICTURE">
-        <label for="subTitle">Subtitle / date</label>
-        <input id="subTitle" value="GEOGRAPHICAL OVERVIEW • 2026">
-        <label for="highlightColor">Highlight colour</label>
-        <input id="highlightColor" type="color" value="#e5a83b">
-      </section>
-
-      <section class="panel-section">
-        <div class="section-kicker">04 / EXPORT</div>
-        <h2>Video settings</h2>
-        <label for="aspect">Canvas format</label>
-        <select id="aspect">
-          <option value="16:9">16:9 — YouTube</option>
-          <option value="9:16">9:16 — Shorts</option>
-          <option value="1:1">1:1 — Square</option>
-        </select>
-        <label for="duration">Animation duration <span id="durationValue">6 sec</span></label>
-        <input id="duration" type="range" min="3" max="15" value="6">
-        <label for="quality">Recording quality</label>
-        <select id="quality">
-          <option value="8">High (8 Mbps)</option>
-          <option value="5">Standard (5 Mbps)</option>
-          <option value="12">Very high (12 Mbps)</option>
-        </select>
-        <button class="btn btn-primary" id="exportBtn">Export animation (WebM)</button>
-        <p class="hint">WebM export works in modern desktop browsers. MP4 conversion may be needed for some editors.</p>
-      </section>
-    </aside>
-
-    <section class="workspace">
-      <div class="workspace-head">
-        <div><div class="section-kicker">LIVE PREVIEW</div><h1>Geography, in motion.</h1></div>
-        <div class="preview-actions">
-          <button class="icon-btn" id="zoomOut" title="Zoom out">−</button>
-          <button class="icon-btn" id="zoomIn" title="Zoom in">+</button>
-          <button class="btn btn-secondary" id="resetView">Reset view</button>
-        </div>
-      </div>
-      <div class="stage-wrap">
-        <div class="stage" id="stage">
-          <canvas id="mapCanvas" width="1600" height="900"></canvas>
-          <div class="map-vignette"></div>
-          <div class="map-title"><div id="canvasTitle">INDIA: THE BIG PICTURE</div><small id="canvasSubtitle">GEOGRAPHICAL OVERVIEW • 2026</small></div>
-          <div class="map-footer"><span>RZA DOCS • MAP VISUAL</span><span id="mapCaption">WORLD MAP / GEOGRAPHICAL VIEW</span></div>
-          <div class="loading-overlay" id="loadingOverlay">Loading geographical data…</div>
-        </div>
-      </div>
-      <div class="timeline-panel">
-        <div class="transport">
-          <button class="transport-btn" id="playBtn">▶ Play animation</button>
-          <button class="transport-btn" id="pauseBtn">Ⅱ Pause</button>
-          <button class="transport-btn" id="restartBtn">↺ Restart</button>
-        </div>
-        <div class="timeline-track"><div class="timeline-fill" id="timelineFill"></div></div>
-        <div class="timeline-meta"><span>00:00</span><span id="timeReadout">00:06</span></div>
-      </div>
-      <div class="bottom-note"><span>●</span> Map boundaries are supplied by public GeoJSON datasets. Verify disputed borders and sensitive geography before publishing.</div>
-    </section>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+<header><div class="logo">RZ</div><div class="brand"><strong>RZA MAP STUDIO</strong><small>DOCUMENTARY MAP ANIMATION</small></div><div class="status"><span class="dot"></span><span id="status">Loading map data…</span></div></header>
+<main>
+<aside class="sidebar">
+<section class="panel"><div class="kicker">01 / MAP AREA</div><h2>Choose your map</h2>
+<label for="mapMode">Map dataset</label><select id="mapMode"><option value="world">World countries</option><option value="india">India states &amp; UTs</option></select>
+<label for="featureSelect">Highlight country / state</label><select id="featureSelect"><option value="">Loading…</option></select>
+<button class="full" id="fitMap">Fit map to screen</button></section>
+<section class="panel"><div class="kicker">02 / ROUTE</div><h2>Animated travel line</h2>
+<label for="fromPlace">From (longitude, latitude)</label><input id="fromPlace" value="77.2090, 28.6139">
+<label for="toPlace">To (longitude, latitude)</label><input id="toPlace" value="72.8777, 19.0760">
+<div class="row" style="margin-top:9px"><button id="drawRoute">Preview route</button><button id="clearRoute">Clear route</button></div>
+<label for="routeColor">Route colour</label><input id="routeColor" type="color" value="#62e6f2">
+<p class="hint">Example: Delhi 77.2090, 28.6139. Enter longitude first.</p></section>
+<section class="panel"><div class="kicker">03 / TITLES</div><h2>Documentary labels</h2>
+<label for="mainTitle">Main title</label><input id="mainTitle" value="INDIA: THE BIG PICTURE">
+<label for="subTitle">Subtitle / date</label><input id="subTitle" value="GEOGRAPHICAL OVERVIEW • 2026">
+<label for="highlightColor">Highlight colour</label><input id="highlightColor" type="color" value="#e5a83b"></section>
+<section class="panel"><div class="kicker">04 / ANIMATION</div><h2>Motion settings</h2>
+<label for="duration">Duration <span id="durationValue">6 sec</span></label><input id="duration" type="range" min="3" max="30" value="6">
+<label for="speed">Playback speed <span id="speedValue">1.0×</span></label><input id="speed" type="range" min=".25" max="3" step=".25" value="1">
+<label for="aspect">Video format</label><select id="aspect"><option value="16:9">16:9 — YouTube</option><option value="9:16">9:16 — Shorts</option><option value="1:1">1:1 — Square</option></select>
+<label for="resolution">Export resolution</label><select id="resolution"><option value="1080">Full HD — 1080p</option><option value="1440">2K — 1440p</option></select>
+<label for="quality">Recording bitrate</label><select id="quality"><option value="8">High — 8 Mbps</option><option value="12">Very high — 12 Mbps</option><option value="16">Ultra — 16 Mbps</option></select>
+<button class="primary full" id="exportBtn">Export video (WebM)</button>
+<p class="hint">2K recording uses more phone memory and may be slow on older devices. WebM can be converted to MP4 in a video editor.</p></section>
+</aside>
+<section class="workspace">
+<div class="head"><div><div class="kicker">LIVE PREVIEW</div><h1>Geography, in motion.</h1></div><div class="head-actions"><button id="zoomOut">− Zoom</button><button id="zoomIn">+ Zoom</button><button id="resetView">Reset</button></div></div>
+<div class="stage-shell"><div class="stage" id="stage"><canvas id="mapCanvas" width="1600" height="900"></canvas><div class="overlay"></div><div class="map-title"><strong id="canvasTitle">INDIA: THE BIG PICTURE</strong><small id="canvasSubtitle">GEOGRAPHICAL OVERVIEW • 2026</small></div><div class="footer"><span>RZA DOCS • MAP VISUAL</span><span id="mapCaption">WORLD MAP / GEOGRAPHICAL VIEW</span></div><div class="loading" id="loading">Loading geographical data…</div></div></div>
+<div class="transport"><button id="playBtn">▶ Play animation</button><button id="pauseBtn">Ⅱ Pause</button><button id="restartBtn">↺ Restart</button></div>
+<div class="timeline"><div class="kicker">ANIMATION TIMELINE</div><input id="seek" type="range" min="0" max="1000" value="0"><div class="time-meta"><span id="elapsed">00:00</span><span id="total">00:06</span></div></div>
+<div class="note"><b>●</b> Boundaries use public GeoJSON datasets. Verify disputed borders and sensitive geography before publishing.</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('mapCanvas'),ctx=canvas.getContext('2d');
+const urls={world:'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson',india:'https://raw.githubusercontent.com/datameet/maps/master/States/india_states.geojson'};
+let geo=null,features=[],projection=null,path=null,selected='',route=null,progress=0,playing=false,last=0,raf=0,zoom=1,offsetX=0,offsetY=0;
+const duration=()=>(+$('duration').value)*1000, speed=()=>(+$('speed').value);
+function dimensions(){let a=$('aspect').value;if(a==='9:16')return [900,1600];if(a==='1:1')return [1200,1200];return [1600,900]}
+function resizeCanvas(){const [w,h]=dimensions();canvas.width=w;canvas.height=h;$('stage').style.aspectRatio=w+'/'+h;fitProjection();draw()}
+function fitProjection(){if(!geo)return;const w=canvas.width,h=canvas.height,fc={type:'FeatureCollection',features};projection=d3.geoMercator().fitExtent([[w*.06,h*.17],[w*.94,h*.88]],fc);path=d3.geoPath(projection,ctx)}
+function nameOf(f){let p=f.properties||{};return p.name||p.NAME_1||p.st_nm||p.ST_NM||p.NAME||p.admin||p.state||p.State||'Unnamed region'}
+function loadMap(){const mode=$('mapMode').value;$('loading').style.display='grid';$('status').textContent='Loading '+mode+' data…';fetch(urls[mode]).then(r=>{if(!r.ok)throw Error('Map data request failed');return r.json()}).then(data=>{geo=data;features=data.features||[];selected='';const sel=$('featureSelect');sel.innerHTML='<option value="">No highlight</option>';features.map(nameOf).sort((a,b)=>a.localeCompare(b)).forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});fitProjection();$('status').textContent=features.length+' geographical features loaded';$('loading').style.display='none';$('mapCaption').textContent=mode==='india'?'INDIA STATES / GEOGRAPHICAL VIEW':'WORLD MAP / GEOGRAPHICAL VIEW';draw()}).catch(e=>{$('status').textContent='Map data could not load';$('loading').textContent='Map data unavailable. Check internet and reload.'})}
+function draw(){if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#091625';ctx.fillRect(0,0,w,h);
+let grd=ctx.createRadialGradient(w*.5,h*.48,20,w*.5,h*.48,w*.7);grd.addColorStop(0,'#1a3048');grd.addColorStop(1,'#07111e');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+if(!features.length||!path)return;
+ctx.save();ctx.translate(w/2+offsetX,h/2+offsetY);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2);
+ctx.lineJoin='round';ctx.lineWidth=Math.max(1.2,w/1200);features.forEach(f=>{let active=nameOf(f)===selected;ctx.beginPath();path(f);ctx.fillStyle=active?$('highlightColor').value:'#19324b';ctx.fill();ctx.strokeStyle=active?'#f5d18b':'#66819c';ctx.globalAlpha=active?1:.72;ctx.stroke();ctx.globalAlpha=1});
+if(route){const pts=route.map(p=>projection(p));const count=Math.max(1,Math.floor((pts.length-1)*progress));if(pts.length>1){ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<=count;i++)ctx.lineTo(...pts[i]);let tip=pts[Math.min(count,pts.length-1)];ctx.strokeStyle=$('routeColor').value;ctx.lineWidth=Math.max(4,w/400);ctx.shadowColor=$('routeColor').value;ctx.shadowBlur=Math.max(12,w/90);ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(tip[0],tip[1],Math.max(5,w/180),0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.arc(tip[0],tip[1],Math.max(8,w/140),0,Math.PI*2);ctx.strokeStyle=$('routeColor').value;ctx.lineWidth=3;ctx.stroke();for(const p of [pts[0],pts[pts.length-1]]){ctx.beginPath();ctx.arc(p[0],p[1],Math.max(4,w/220),0,Math.PI*2);ctx.fillStyle='#f5c56e';ctx.fill()}}}
+ctx.restore();
+}
+function parseCoord(s){const a=s.split(',').map(Number);if(a.length!==2||!a.every(Number.isFinite)||Math.abs(a[0])>180||Math.abs(a[1])>90)throw Error('Enter valid longitude, latitude');return a}
+function makeRoute(){try{const a=parseCoord($('fromPlace').value),b=parseCoord($('toPlace').value);route=d3.geoInterpolate(a,b);route=Array.from({length:121},(_,i)=>route(i/120));progress=0;draw()}catch(e){alert(e.message)}}
+function clock(ms){return '00:'+String(Math.floor(ms/1000)).padStart(2,'0')}
+function updateTimeline(){ $('seek').value=Math.round(progress*1000);$('elapsed').textContent=clock(progress*duration());$('total').textContent=clock(duration())}
+function frame(t){if(!playing)return;if(!last)last=t;let dt=t-last;last=t;progress=Math.min(1,progress+dt*speed()/duration());draw();updateTimeline();if(progress>=1){playing=false;last=0;return}raf=requestAnimationFrame(frame)}
+function play(){if(progress>=1)progress=0;if(playing)return;playing=true;last=0;raf=requestAnimationFrame(frame)}
+function pause(){playing=false;cancelAnimationFrame(raf);last=0}
+function setProgress(v){pause();progress=Math.max(0,Math.min(1,v));draw();updateTimeline()}
+function updateTitles(){$('canvasTitle').textContent=$('mainTitle').value;$('canvasSubtitle').textContent=$('subTitle').value;draw()}
+function exportVideo(){if(!window.MediaRecorder||!canvas.captureStream){alert('Video recording is not supported in this browser. Try Chrome.');return}
+pause();const [w0,h0]=dimensions(),res=+$('resolution').value;let w,h;if($('aspect').value==='9:16'){w=res*9/16;h=res}else if($('aspect').value==='1:1'){w=res;h=res}else{w=res*16/9;h=res}
+const old=[canvas.width,canvas.height];canvas.width=Math.round(w);canvas.height=Math.round(h);fitProjection();progress=0;draw();updateTimeline();
+let stream=canvas.captureStream(30),mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){alert('WebM recording is not available in this browser.');canvas.width=old[0];canvas.height=old[1];fitProjection();draw();return}
+let chunks=[],rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:+$('quality').value*1000000})}catch(e){alert('Could not start export on this device. Try 1080p.');canvas.width=old[0];canvas.height=old[1];fitProjection();draw();return}
+$('exportBtn').disabled=true;$('exportBtn').textContent='Recording…';rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RZA-Map-Animation-'+res+'p.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(t=>t.stop());canvas.width=old[0];canvas.height=old[1];fitProjection();progress=0;draw();updateTimeline();$('exportBtn').disabled=false;$('exportBtn').textContent='Export video (WebM)'};
+rec.start(250);const start=performance.now();function exportFrame(now){progress=Math.min(1,(now-start)/duration());draw();if(progress<1)requestAnimationFrame(exportFrame);else{rec.stop()}}requestAnimationFrame(exportFrame)}
+$('mapMode').addEventListener('change',loadMap);$('featureSelect').addEventListener('change',e=>{selected=e.target.value;draw()});$('highlightColor').addEventListener('input',draw);$('routeColor').addEventListener('input',draw);
+$('fitMap').onclick=()=>{zoom=1;offsetX=offsetY=0;fitProjection();draw()};$('resetView').onclick=()=>{zoom=1;offsetX=offsetY=0;draw()};$('zoomIn').onclick=()=>{zoom=Math.min(zoom*1.25,5);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(zoom/1.25,.7);draw()};
+$('drawRoute').onclick=makeRoute;$('clearRoute').onclick=()=>{route=null;progress=0;draw();updateTimeline()};
+$('playBtn').onclick=play;$('pauseBtn').onclick=pause;$('restartBtn').onclick=()=>setProgress(0);$('seek').oninput=e=>setProgress(+e.target.value/1000);
+$('duration').oninput=()=>{$('durationValue').textContent=$('duration').value+' sec';updateTimeline()};$('speed').oninput=()=>{$('speedValue').textContent=(+$('speed').value).toFixed(2)+'×'};$('aspect').onchange=resizeCanvas;$('mainTitle').oninput=updateTitles;$('subTitle').oninput=updateTitles;$('exportBtn').onclick=exportVideo;
+resizeCanvas();loadMap();updateTimeline();
+})();
+</script>
+</body></html>    
